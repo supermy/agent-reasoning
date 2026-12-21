@@ -5,7 +5,16 @@ from pathlib import Path
 import yaml
 
 # Default configuration
-DEFAULT_CONFIG = {"ollama": {"host": "http://localhost:11434"}}
+DEFAULT_CONFIG = {
+    "ollama": {"host": "http://localhost:11434"},
+    "backend": "ollama",
+    "openai": {
+        "base_url": "http://localhost:8000/v1",
+        "api_key": "",
+        "model": "gpt-4o-mini",
+        "reasoning_effort": None,
+    },
+}
 
 # Config directory and file path
 # Config directory and file path
@@ -78,4 +87,32 @@ def set_ollama_host(host: str) -> None:
     if "ollama" not in config:
         config["ollama"] = {}
     config["ollama"]["host"] = host
+    save_config(config)
+
+
+def get_openai_config() -> dict:
+    """Get OpenAI-compatible backend config (base_url, api_key, model, reasoning_effort)."""
+    config = load_config()
+    return config.get("openai", DEFAULT_CONFIG["openai"])
+
+
+def set_openai_config(base_url=None, api_key=None, model=None, reasoning_effort=None) -> None:
+    """Persist OpenAI-compatible backend settings."""
+    config = load_config()
+    oc = config.setdefault("openai", {})
+    if base_url is not None:
+        oc["base_url"] = base_url
+    if api_key is not None:
+        oc["api_key"] = api_key
+    if model is not None:
+        oc["model"] = model
+    if reasoning_effort is not None:
+        oc["reasoning_effort"] = reasoning_effort
+    save_config(config)
+
+
+def set_backend(backend: str) -> None:
+    """Select backend: 'ollama' (default) or 'openai'."""
+    config = load_config()
+    config["backend"] = backend
     save_config(config)

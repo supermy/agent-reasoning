@@ -166,6 +166,26 @@ ollama:
   host: http://192.168.1.100:11434
 ```
 
+### OpenAI-compatible backend (strata / vLLM / llama.cpp)
+
+Agents can use any OpenAI-compatible endpoint instead of Ollama. Set in `config.yaml`:
+```yaml
+backend: openai
+openai:
+  base_url: http://100.66.228.76:8091/v1
+  api_key: strata
+  model: qwen4-35b-a3b-gsq-rco-iq3_s
+  reasoning_effort: low   # optional
+```
+Then `create_client()` (used by all agents) picks `OpenAIClient` automatically. Or in Python:
+```python
+from agent_reasoning.client import OpenAIClient, create_client
+c = OpenAIClient(model="qwen4", base_url="http://host:8091/v1", api_key="strata")
+for chunk in c.generate("hello", stream=False):
+    print(chunk)
+```
+`OpenAIClient` implements the same generator interface as `OllamaClient`, so every reasoning strategy works unchanged.
+
 **Option 4: Python API**
 ```python
 from agent_reasoning import ReasoningInterceptor, set_ollama_host, get_ollama_host
